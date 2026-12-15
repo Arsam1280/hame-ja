@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -5,33 +6,115 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>همه‌جا | بازارگاه ایران</title>
 <style>
-body{margin:0;background:#f5f5f5;font-family:Tahoma,Arial;color:#222}
-header{background:#111;color:#d6ad50;padding:22px;text-align:center;font-size:26px;font-weight:bold}
-main{padding:20px;max-width:650px;margin:auto}
-input{width:95%;padding:14px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:#222;font-family:Tahoma,Arial}
+header{background:#111;color:#d6ad50;padding:22px;text-align:center}
+header h1{margin:0;font-size:30px}
+header p{margin:10px 0 0;color:white}
+main{max-width:750px;margin:auto;padding:16px}
+input,select,textarea,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #ddd;font:inherit}
+button{background:#d6ad50;color:#111;border:0;font-weight:bold;cursor:pointer}
 h2{font-size:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.item{background:white;padding:22px 8px;text-align:center;border-radius:12px;border:1px solid #eee}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.category,.ad{background:white;border-radius:12px;padding:15px;border:1px solid #eee}
+.category{text-align:center;cursor:pointer}
+.ad{margin:10px 0}
+.ad h3{margin:5px 0}
+.price{color:#98701e;font-weight:bold}
+.hidden{display:none}
 footer{text-align:center;padding:25px;color:#777}
 </style>
 </head>
 <body>
-<header>همه‌جا</header>
+<header>
+<h1>همه‌جا</h1>
+<p>همه نیازها، در یک جا</p>
+</header>
 <main>
-<h2>همه نیازها، در یک جا</h2>
-<input placeholder="جست‌وجوی کالا، ملک، خودرو و خدمات">
+<h2>جست‌وجوی آگهی</h2>
+<input id="search" placeholder="نام کالا، ملک یا خدمات را بنویسید" oninput="showAds()">
+
 <h2>دسته‌بندی‌ها</h2>
-<div class="grid">
-<div class="item">🏠 املاک</div>
-<div class="item">🚗 خودرو</div>
-<div class="item">📱 کالای دیجیتال</div>
-<div class="item">🛋 خانه و زندگی</div>
-<div class="item">🛠 خدمات</div>
-<div class="item">💼 استخدام</div>
-<div class="item">🏭 صنعت و تجهیزات</div>
-<div class="item">🎓 آموزش</div>
+<div class="categories">
+<div class="category" onclick="filterCategory('املاک')">🏠 املاک</div>
+<div class="category" onclick="filterCategory('خودرو')">🚗 خودرو</div>
+<div class="category" onclick="filterCategory('کالای دیجیتال')">📱 دیجیتال</div>
+<div class="category" onclick="filterCategory('خانه و زندگی')">🛋 خانه و زندگی</div>
+<div class="category" onclick="filterCategory('خدمات')">🛠 خدمات</div>
+<div class="category" onclick="filterCategory('استخدام')">💼 استخدام</div>
 </div>
+
+<h2>ثبت آگهی رایگان</h2>
+<form id="adForm">
+<input id="title" placeholder="عنوان آگهی" required>
+<select id="category">
+<option>املاک</option>
+<option>خودرو</option>
+<option>کالای دیجیتال</option>
+<option>خانه و زندگی</option>
+<option>خدمات</option>
+<option>استخدام</option>
+<option>صنعت و تجهیزات</option>
+<option>آموزش</option>
+<option>سفر و اقامت</option>
+</select>
+<input id="city" placeholder="شهر" required>
+<input id="price" placeholder="قیمت به تومان" type="number">
+<textarea id="description" placeholder="توضیحات آگهی"></textarea>
+<button type="submit">ثبت آگهی</button>
+</form>
+
+<h2>آگهی‌های ثبت‌شده</h2>
+<div id="ads"></div>
 </main>
 <footer>همه‌جا | بازارگاه جامع ایران</footer>
+
+<script>
+let ads=JSON.parse(localStorage.getItem('hameja_ads')||'[]');
+let activeCategory='';
+
+function showAds(){
+let q=document.getElementById('search').value.trim();
+let list=ads.filter(a=>
+a.title.includes(q) &&
+(!activeCategory || a.category===activeCategory)
+);
+document.getElementById('ads').innerHTML=list.length?list.map(a=>`
+<div class="ad">
+<h3>${escapeHTML(a.title)}</h3>
+<p>${escapeHTML(a.category)} | ${escapeHTML(a.city)}</p>
+<p class="price">${a.price?Number(a.price).toLocaleString('fa-IR')+' تومان':'توافقی'}</p>
+<p>${escapeHTML(a.description)}</p>
+</div>`).join(''):'<p>هنوز آگهی‌ای ثبت نشده است.</p>';
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function filterCategory(c){
+activeCategory=activeCategory===c?'':c;
+showAds();
+}
+
+document.getElementById('adForm').addEventListener('submit',function(e){
+e.preventDefault();
+ads.unshift({
+title:document.getElementById('title').value,
+category:document.getElementById('category').value,
+city:document.getElementById('city').value,
+price:document.getElementById('price').value,
+description:document.getElementById('description').value
+});
+localStorage.setItem('hameja_ads',JSON.stringify(ads));
+this.reset();
+activeCategory='';
+showAds();
+alert('آگهی آزمایشی ثبت شد!');
+});
+showAds();
+</script>
 </body>
 </html>
