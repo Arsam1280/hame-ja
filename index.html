@@ -307,6 +307,371 @@ function showAds(){
 }
 
 showAds();
+</script> 
+<style>
+#hameja-profile{
+  max-width:750px;
+  margin:20px auto;
+  padding:20px;
+  background:white;
+  border-radius:14px;
+  font-family:Tahoma,Arial,sans-serif;
+}
+#hameja-profile input,
+#hameja-profile button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border-radius:9px;
+  font:inherit;
+}
+#hameja-profile input{
+  border:1px solid #ccc;
+}
+#hameja-profile button{
+  background:#d6ad50;
+  border:0;
+  font-weight:bold;
+}
+#hameja-profile .logout{
+  background:#b83232;
+  color:white;
+}
+#profile-status{
+  color:#777;
+  font-size:13px;
+}
+</style>
+
+<section id="hameja-profile">
+  <h2>حساب کاربری همه‌جا</h2>
+
+  <div id="profile-login">
+    <p>برای ورود، اطلاعات خود را وارد کنید.</p>
+    <input id="profile-name" placeholder="نام شما">
+    <input id="profile-phone" type="tel" placeholder="شماره موبایل">
+    <button onclick="hamejaLogin()">ورود به حساب</button>
+  </div>
+
+  <div id="profile-account" hidden>
+    <h3 id="profile-welcome"></h3>
+    <p id="profile-number"></p>
+    <p id="profile-count"></p>
+    <button class="logout" onclick="hamejaLogout()">خروج از حساب</button>
+  </div>
+
+  <p id="profile-status"></p>
+</section>
+
+<script>
+const PROFILE_KEY="hameja_profile_v1";
+
+function hamejaLogin(){
+  const name=document.getElementById("profile-name").value.trim();
+  let phone=document.getElementById("profile-phone").value.trim();
+
+  const persian="۰۱۲۳۴۵۶۷۸۹";
+  const arabic="٠١٢٣٤٥٦٧٨٩";
+
+  phone=phone.replace(/[۰-۹]/g,d=>persian.indexOf(d))
+             .replace(/[٠-٩]/g,d=>arabic.indexOf(d));
+
+  if(!name){
+    alert("لطفاً نام خود را وارد کنید.");
+    return;
+  }
+
+  if(!/^09\d{9}$/.test(phone)){
+    alert("شماره موبایل باید ۱۱ رقم و با 09 شروع شود.");
+    return;
+  }
+
+  localStorage.setItem(PROFILE_KEY,JSON.stringify({
+    name:name,
+    phone:phone
+  }));
+
+  hamejaShowProfile();
+}
+
+function hamejaLogout(){
+  localStorage.removeItem(PROFILE_KEY);
+  hamejaShowProfile();
+}
+
+function hamejaShowProfile(){
+  let profile=null;
+
+  try{
+    profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+  }catch(e){}
+
+  document.getElementById("profile-login").hidden=!!profile;
+  document.getElementById("profile-account").hidden=!profile;
+
+  if(profile){
+    document.getElementById("profile-welcome").textContent=
+      "سلام "+profile.name+" عزیز";
+
+    document.getElementById("profile-number").textContent=
+      "شماره موبایل: "+profile.phone;
+
+    let ads=[];
+
+    try{
+      ads=JSON.parse(localStorage.getItem("hameja_ads_v2")||"[]");
+    }catch(e){}
+
+    document.getElementById("profile-count").textContent=
+      "تعداد آگهی‌های ذخیره‌شده روی این گوشی: "+ads.length;
+  }
+}
+
+hamejaShowProfile();
+</script>
+
+<style>
+#hameja-profile{
+  max-width:750px;
+  margin:20px auto;
+  padding:20px;
+  background:white;
+  border-radius:14px;
+  font-family:Tahoma,Arial,sans-serif;
+}
+#hameja-profile input,
+#hameja-profile button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border-radius:9px;
+  font:inherit;
+}
+#hameja-profile input{
+  border:1px solid #ccc;
+}
+#hameja-profile button{
+  background:#d6ad50;
+  border:0;
+  font-weight:bold;
+}
+#hameja-profile .logout{
+  background:#b83232;
+  color:white;
+}
+#profile-status{
+  color:#777;
+  font-size:13px;
+}
+</style>
+
+<section id="hameja-profile">
+  <h2>حساب کاربری همه‌جا</h2>
+
+  <div id="profile-login">
+    <p>برای ورود، اطلاعات خود را وارد کنید.</p>
+    <input id="profile-name" placeholder="نام شما">
+    <input id="profile-phone" type="tel" placeholder="شماره موبایل">
+    <button onclick="hamejaLogin()">ورود به حساب</button>
+  </div>
+
+  <div id="profile-account" hidden>
+    <h3 id="profile-welcome"></h3>
+    <p id="profile-number"></p>
+    <p id="profile-count"></p>
+    <button class="logout" onclick="hamejaLogout()">خروج از حساب</button>
+  </div>
+
+  <p id="profile-status"></p>
+</section>
+
+<script>
+const PROFILE_KEY="hameja_profile_v1";
+
+function hamejaLogin(){
+  const name=document.getElementById("profile-name").value.trim();
+  let phone=document.getElementById("profile-phone").value.trim();
+
+  const persian="۰۱۲۳۴۵۶۷۸۹";
+  const arabic="٠١٢٣٤٥٦٧٨٩";
+
+  phone=phone.replace(/[۰-۹]/g,d=>persian.indexOf(d))
+             .replace(/[٠-٩]/g,d=>arabic.indexOf(d));
+
+  if(!name){
+    alert("لطفاً نام خود را وارد کنید.");
+    return;
+  }
+
+  if(!/^09\d{9}$/.test(phone)){
+    alert("شماره موبایل باید ۱۱ رقم و با 09 شروع شود.");
+    return;
+  }
+
+  localStorage.setItem(PROFILE_KEY,JSON.stringify({
+    name:name,
+    phone:phone
+  }));
+
+  hamejaShowProfile();
+}
+
+function hamejaLogout(){
+  localStorage.removeItem(PROFILE_KEY);
+  hamejaShowProfile();
+}
+
+function hamejaShowProfile(){
+  let profile=null;
+
+  try{
+    profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+  }catch(e){}
+
+  document.getElementById("profile-login").hidden=!!profile;
+  document.getElementById("profile-account").hidden=!profile;
+
+  if(profile){
+    document.getElementById("profile-welcome").textContent=
+      "سلام "+profile.name+" عزیز";
+
+    document.getElementById("profile-number").textContent=
+      "شماره موبایل: "+profile.phone;
+
+    let ads=[];
+
+    try{
+      ads=JSON.parse(localStorage.getItem("hameja_ads_v2")||"[]");
+    }catch(e){}
+
+    document.getElementById("profile-count").textContent=
+      "تعداد آگهی‌های ذخیره‌شده روی این گوشی: "+ads.length;
+  }
+}
+
+hamejaShowProfile();
 </script>
 </body>
+<style>
+#hameja-profile{
+  max-width:750px;
+  margin:20px auto;
+  padding:20px;
+  background:white;
+  border-radius:14px;
+  font-family:Tahoma,Arial,sans-serif;
+}
+#hameja-profile input,
+#hameja-profile button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border-radius:9px;
+  font:inherit;
+}
+#hameja-profile input{
+  border:1px solid #ccc;
+}
+#hameja-profile button{
+  background:#d6ad50;
+  border:0;
+  font-weight:bold;
+}
+#hameja-profile .logout{
+  background:#b83232;
+  color:white;
+}
+#profile-status{
+  color:#777;
+  font-size:13px;
+}
+</style>
+
+<section id="hameja-profile">
+  <h2>حساب کاربری همه‌جا</h2>
+
+  <div id="profile-login">
+    <p>برای ورود، اطلاعات خود را وارد کنید.</p>
+    <input id="profile-name" placeholder="نام شما">
+    <input id="profile-phone" type="tel" placeholder="شماره موبایل">
+    <button onclick="hamejaLogin()">ورود به حساب</button>
+  </div>
+
+  <div id="profile-account" hidden>
+    <h3 id="profile-welcome"></h3>
+    <p id="profile-number"></p>
+    <p id="profile-count"></p>
+    <button class="logout" onclick="hamejaLogout()">خروج از حساب</button>
+  </div>
+
+  <p id="profile-status"></p>
+</section>
+
+<script>
+const PROFILE_KEY="hameja_profile_v1";
+
+function hamejaLogin(){
+  const name=document.getElementById("profile-name").value.trim();
+  let phone=document.getElementById("profile-phone").value.trim();
+
+  const persian="۰۱۲۳۴۵۶۷۸۹";
+  const arabic="٠١٢٣٤٥٦٧٨٩";
+
+  phone=phone.replace(/[۰-۹]/g,d=>persian.indexOf(d))
+             .replace(/[٠-٩]/g,d=>arabic.indexOf(d));
+
+  if(!name){
+    alert("لطفاً نام خود را وارد کنید.");
+    return;
+  }
+
+  if(!/^09\d{9}$/.test(phone)){
+    alert("شماره موبایل باید ۱۱ رقم و با 09 شروع شود.");
+    return;
+  }
+
+  localStorage.setItem(PROFILE_KEY,JSON.stringify({
+    name:name,
+    phone:phone
+  }));
+
+  hamejaShowProfile();
+}
+
+function hamejaLogout(){
+  localStorage.removeItem(PROFILE_KEY);
+  hamejaShowProfile();
+}
+
+function hamejaShowProfile(){
+  let profile=null;
+
+  try{
+    profile=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+  }catch(e){}
+
+  document.getElementById("profile-login").hidden=!!profile;
+  document.getElementById("profile-account").hidden=!profile;
+
+  if(profile){
+    document.getElementById("profile-welcome").textContent=
+      "سلام "+profile.name+" عزیز";
+
+    document.getElementById("profile-number").textContent=
+      "شماره موبایل: "+profile.phone;
+
+    let ads=[];
+
+    try{
+      ads=JSON.parse(localStorage.getItem("hameja_ads_v2")||"[]");
+    }catch(e){}
+
+    document.getElementById("profile-count").textContent=
+      "تعداد آگهی‌های ذخیره‌شده روی این گوشی: "+ads.length;
+  }
+}
+
+hamejaShowProfile();
+</script>
+
 </html>
