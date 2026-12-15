@@ -18,13 +18,17 @@ input,select,textarea,button{width:100%;padding:13px;margin:7px 0;border:1px sol
 textarea{min-height:100px;resize:vertical}
 button{background:#111;color:#d6ad50;border:0;font-weight:bold;cursor:pointer}
 .gold{background:#d6ad50;color:#111}
+.edit{background:#d6ad50;color:#111}
+.delete{background:#b83232;color:white}
 .small{color:#777;font-size:13px}
 #preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .photo{width:95px;height:95px;object-fit:cover;border-radius:8px;border:1px solid #ddd}
-.ad{border-bottom:1px solid #eee;padding:13px 0}
-.ad img{width:100px;height:90px;object-fit:cover;border-radius:8px;margin:4px}
-.ad-title{font-weight:bold;font-size:17px}
+.ad{border-bottom:1px solid #eee;padding:16px 0}
+.ad-title{font-weight:bold;font-size:19px}
 .price{color:#94701c;font-weight:bold}
+.ad img{width:110px;height:100px;object-fit:cover;border-radius:8px;margin:4px}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1}
 .empty{color:#888;text-align:center;padding:20px}
 </style>
 </head>
@@ -65,7 +69,7 @@ button{background:#111;color:#d6ad50;border:0;font-weight:bold;cursor:pointer}
 
 <label for="photos"><strong>افزودن عکس از گالری گوشی</strong></label>
 <input id="photos" type="file" accept="image/*" multiple>
-<p class="small">حداکثر ۳ عکس انتخاب کنید. عکس‌ها قبل از ذخیره کوچک می‌شوند.</p>
+<p class="small">حداکثر ۳ عکس انتخاب کنید.</p>
 <div id="preview"></div>
 
 <button class="gold" type="submit">ثبت آگهی</button>
@@ -86,151 +90,218 @@ let selectedPhotos = [];
 function getAds(){
   try{
     return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  }catch(e){
-    return [];
-  }
+  }catch(e){return [];}
+}
+
+function saveAds(ads){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(ads));
 }
 
 function compressImage(file){
   return new Promise((resolve,reject)=>{
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      const img = new Image();
-      img.onload = ()=>{
-        const max = 900;
-        let w = img.width, h = img.height;
-        if(w > max || h > max){
-          const ratio = Math.min(max/w,max/h);
-          w = Math.round(w*ratio);
-          h = Math.round(h*ratio);
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const max=900;
+        let w=img.width,h=img.height;
+        if(w>max||h>max){
+          const ratio=Math.min(max/w,max/h);
+          w=Math.round(w*ratio);
+          h=Math.round(h*ratio);
         }
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
+        const canvas=document.createElement("canvas");
+        canvas.width=w;canvas.height=h;
         canvas.getContext("2d").drawImage(img,0,0,w,h);
         resolve(canvas.toDataURL("image/jpeg",0.65));
       };
-      img.onerror = reject;
-      img.src = reader.result;
+      img.onerror=reject;
+      img.src=reader.result;
     };
-    reader.onerror = reject;
+    reader.onerror=reject;
     reader.readAsDataURL(file);
   });
 }
 
 document.getElementById("photos").addEventListener("change",async function(){
-  const files = Array.from(this.files || []);
-  const message = document.getElementById("message");
-  const preview = document.getElementById("preview");
-  selectedPhotos = [];
+  const files=Array.from(this.files||[]);
+  const message=document.getElementById("message");
+  const preview=document.getElementById("preview");
+  selectedPhotos=[];
   preview.replaceChildren();
 
-  if(files.length > 3){
-    message.textContent = "لطفاً حداکثر ۳ عکس انتخاب کنید.";
-    this.value = "";
+  if(files.length>3){
+    message.textContent="لطفاً حداکثر ۳ عکس انتخاب کنید.";
+    this.value="";
+    return;
+  }
+  if(files.some(f=>!f.type.startsWith("image/"))){
+    message.textContent="فقط فایل عکس قابل انتخاب است.";
+    this.value="";
     return;
   }
 
-  if(files.some(file=>!file.type.startsWith("image/"))){
-    message.textContent = "فقط فایل عکس قابل انتخاب است.";
-    this.value = "";
-    return;
-  }
-
-  message.textContent = "در حال آماده‌سازی عکس‌ها...";
+  message.textContent="در حال آماده‌سازی عکس‌ها...";
   try{
-    selectedPhotos = await Promise.all(files.map(compressImage));
+    selectedPhotos=await Promise.all(files.map(compressImage));
     selectedPhotos.forEach(src=>{
-      const img = document.createElement("img");
-      img.src = src;
-      img.className = "photo";
+      const img=document.createElement("img");
+      img.src=src;img.className="photo";
       preview.appendChild(img);
     });
-    message.textContent = selectedPhotos.length
-      ? "عکس‌ها آماده ثبت هستند."
-      : "هنوز عکسی انتخاب نشده است.";
+    message.textContent=selectedPhotos.length?
+      "عکس‌ها آماده ثبت هستند.":"هنوز عکسی انتخاب نشده است.";
   }catch(e){
-    selectedPhotos = [];
-    message.textContent = "خواندن عکس‌ها انجام نشد. دوباره امتحان کنید.";
+    selectedPhotos=[];
+    message.textContent="خواندن عکس‌ها انجام نشد. دوباره امتحان کنید.";
   }
 });
 
 document.getElementById("adForm").addEventListener("submit",function(e){
   e.preventDefault();
 
-  const ad = {
-    id: Date.now(),
-    title: document.getElementById("title").value.trim(),
-    category: document.getElementById("category").value,
-    city: document.getElementById("city").value.trim(),
-    price: document.getElementById("price").value,
-    description: document.getElementById("description").value.trim(),
-    photos: selectedPhotos,
-    date: new Date().toLocaleDateString("fa-IR")
+  const ad={
+    id:Date.now(),
+    title:document.getElementById("title").value.trim(),
+    category:document.getElementById("category").value,
+    city:document.getElementById("city").value.trim(),
+    price:document.getElementById("price").value,
+    description:document.getElementById("description").value.trim(),
+    photos:selectedPhotos,
+    date:new Date().toLocaleDateString("fa-IR")
   };
 
-  const ads = getAds();
+  const ads=getAds();
   ads.unshift(ad);
 
   try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(ads));
-    document.getElementById("message").textContent = "آگهی با موفقیت ثبت شد.";
+    saveAds(ads);
+    document.getElementById("message").textContent="آگهی با موفقیت ثبت شد.";
     this.reset();
-    selectedPhotos = [];
+    selectedPhotos=[];
     document.getElementById("preview").replaceChildren();
     showAds();
   }catch(error){
-    document.getElementById("message").textContent =
-      "فضای ذخیره گوشی کافی نیست. عکس‌های کمتری انتخاب کنید.";
+    document.getElementById("message").textContent="فضای ذخیره گوشی کافی نیست.";
   }
 });
 
+function editAd(id){
+  const ads=getAds();
+  const ad=ads.find(a=>a.id===id);
+  if(!ad)return;
+
+  const title=prompt("عنوان جدید آگهی:",ad.title);
+  if(title===null)return;
+  if(!title.trim()){alert("عنوان نمی‌تواند خالی باشد.");return;}
+
+  const category=prompt("دسته‌بندی جدید:",ad.category);
+  if(category===null)return;
+
+  const city=prompt("شهر جدید:",ad.city);
+  if(city===null)return;
+
+  const price=prompt("قیمت جدید به تومان:",ad.price);
+  if(price===null)return;
+  if(price.trim()===""||!Number.isFinite(Number(price))||Number(price)<0){
+    alert("قیمت واردشده معتبر نیست.");return;
+  }
+
+  const description=prompt("توضیحات جدید:",ad.description||"");
+  if(description===null)return;
+
+  ad.title=title.trim();
+  ad.category=category.trim();
+  ad.city=city.trim();
+  ad.price=price.trim();
+  ad.description=description.trim();
+
+  try{
+    saveAds(ads);
+    showAds();
+    alert("آگهی با موفقیت ویرایش شد.");
+  }catch(e){
+    alert("ذخیره تغییرات انجام نشد.");
+  }
+}
+
+function deleteAd(id){
+  const ad=getAds().find(a=>a.id===id);
+  if(!ad)return;
+
+  if(!confirm("آیا مطمئن هستید این آگهی حذف شود؟"))return;
+
+  const remaining=getAds().filter(a=>a.id!==id);
+  try{
+    saveAds(remaining);
+    showAds();
+    alert("آگهی حذف شد.");
+  }catch(e){
+    alert("حذف آگهی انجام نشد.");
+  }
+}
+
 function showAds(){
-  const container = document.getElementById("ads");
-  const query = document.getElementById("search").value.trim().toLowerCase();
-  const ads = getAds().filter(ad=>
-    (ad.title || "").toLowerCase().includes(query) ||
-    (ad.city || "").toLowerCase().includes(query) ||
-    (ad.category || "").toLowerCase().includes(query)
+  const container=document.getElementById("ads");
+  const query=document.getElementById("search").value.trim().toLowerCase();
+  const ads=getAds().filter(ad=>
+    (ad.title||"").toLowerCase().includes(query)||
+    (ad.city||"").toLowerCase().includes(query)||
+    (ad.category||"").toLowerCase().includes(query)
   );
 
   container.replaceChildren();
 
   if(!ads.length){
-    const empty = document.createElement("p");
-    empty.className = "empty";
-    empty.textContent = "هنوز آگهی‌ای ثبت نشده است.";
+    const empty=document.createElement("p");
+    empty.className="empty";
+    empty.textContent="هنوز آگهی‌ای ثبت نشده است.";
     container.appendChild(empty);
     return;
   }
 
   ads.forEach(ad=>{
-    const item = document.createElement("div");
-    item.className = "ad";
+    const item=document.createElement("div");
+    item.className="ad";
 
-    const title = document.createElement("div");
-    title.className = "ad-title";
-    title.textContent = ad.title;
+    const title=document.createElement("div");
+    title.className="ad-title";
+    title.textContent=ad.title;
 
-    const details = document.createElement("p");
-    details.textContent = (ad.category || "") + " | " + (ad.city || "");
+    const details=document.createElement("p");
+    details.textContent=(ad.category||"")+" | "+(ad.city||"");
 
-    const price = document.createElement("p");
-    price.className = "price";
-    price.textContent = Number(ad.price || 0).toLocaleString("fa-IR") + " تومان";
+    const price=document.createElement("p");
+    price.className="price";
+    price.textContent=Number(ad.price||0).toLocaleString("fa-IR")+" تومان";
 
-    const description = document.createElement("p");
-    description.textContent = ad.description || "";
+    const description=document.createElement("p");
+    description.textContent=ad.description||"";
 
     item.append(title,details,price,description);
 
-    (ad.photos || []).forEach(src=>{
-      const img = document.createElement("img");
-      img.src = src;
-      img.alt = "عکس آگهی";
+    (ad.photos||[]).forEach(src=>{
+      const img=document.createElement("img");
+      img.src=src;
+      img.alt="عکس آگهی";
       item.appendChild(img);
     });
 
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    const edit=document.createElement("button");
+    edit.className="edit";
+    edit.textContent="ویرایش آگهی";
+    edit.onclick=()=>editAd(ad.id);
+
+    const del=document.createElement("button");
+    del.className="delete";
+    del.textContent="حذف آگهی";
+    del.onclick=()=>deleteAd(ad.id);
+
+    actions.append(edit,del);
+    item.appendChild(actions);
     container.appendChild(item);
   });
 }
