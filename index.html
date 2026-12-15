@@ -10,18 +10,22 @@
 body{margin:0;background:#f5f5f5;color:#222;font-family:Tahoma,Arial}
 header{background:#111;color:#d6ad50;padding:22px;text-align:center}
 header h1{margin:0;font-size:30px}
-header p{margin:10px 0 0;color:white}
+header p{color:white}
 main{max-width:750px;margin:auto;padding:16px}
-input,select,textarea,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #ddd;font:inherit}
-button{background:#d6ad50;color:#111;border:0;font-weight:bold;cursor:pointer}
+input,select,textarea,button{
+width:100%;padding:13px;margin:7px 0;
+border-radius:9px;border:1px solid #ddd;font:inherit
+}
+button{background:#d6ad50;color:#111;border:0;font-weight:bold}
 h2{font-size:20px}
 .categories{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .category,.ad{background:white;border-radius:12px;padding:15px;border:1px solid #eee}
 .category{text-align:center;cursor:pointer}
-.ad{margin:10px 0}
-.ad h3{margin:5px 0}
+.ad{margin:12px 0}
+.ad img{width:100%;max-height:260px;object-fit:contain;border-radius:9px;margin-top:8px}
 .price{color:#98701e;font-weight:bold}
-.hidden{display:none}
+#preview{display:flex;flex-wrap:wrap;gap:8px}
+#preview img{width:95px;height:95px;object-fit:cover;border-radius:9px}
 footer{text-align:center;padding:25px;color:#777}
 </style>
 </head>
@@ -32,16 +36,16 @@ footer{text-align:center;padding:25px;color:#777}
 </header>
 <main>
 <h2>جست‌وجوی آگهی</h2>
-<input id="search" placeholder="نام کالا، ملک یا خدمات را بنویسید" oninput="showAds()">
+<input id="search" placeholder="نام کالا، ملک یا خدمات را بنویسید">
 
 <h2>دسته‌بندی‌ها</h2>
 <div class="categories">
-<div class="category" onclick="filterCategory('املاک')">🏠 املاک</div>
-<div class="category" onclick="filterCategory('خودرو')">🚗 خودرو</div>
-<div class="category" onclick="filterCategory('کالای دیجیتال')">📱 دیجیتال</div>
-<div class="category" onclick="filterCategory('خانه و زندگی')">🛋 خانه و زندگی</div>
-<div class="category" onclick="filterCategory('خدمات')">🛠 خدمات</div>
-<div class="category" onclick="filterCategory('استخدام')">💼 استخدام</div>
+<div class="category" data-cat="املاک">🏠 املاک</div>
+<div class="category" data-cat="خودرو">🚗 خودرو</div>
+<div class="category" data-cat="کالای دیجیتال">📱 دیجیتال</div>
+<div class="category" data-cat="خانه و زندگی">🛋 خانه و زندگی</div>
+<div class="category" data-cat="خدمات">🛠 خدمات</div>
+<div class="category" data-cat="استخدام">💼 استخدام</div>
 </div>
 
 <h2>ثبت آگهی رایگان</h2>
@@ -59,8 +63,13 @@ footer{text-align:center;padding:25px;color:#777}
 <option>سفر و اقامت</option>
 </select>
 <input id="city" placeholder="شهر" required>
-<input id="price" placeholder="قیمت به تومان" type="number">
+<input id="price" type="number" placeholder="قیمت به تومان">
 <textarea id="description" placeholder="توضیحات آگهی"></textarea>
+
+<label>انتخاب عکس از گوشی (حداکثر ۳ عکس)</label>
+<input id="photos" type="file" accept="image/*" multiple>
+<div id="preview"></div>
+
 <button type="submit">ثبت آگهی</button>
 </form>
 
@@ -70,49 +79,99 @@ footer{text-align:center;padding:25px;color:#777}
 <footer>همه‌جا | بازارگاه جامع ایران</footer>
 
 <script>
+const $=id=>document.getElementById(id);
 let ads=JSON.parse(localStorage.getItem('hameja_ads')||'[]');
+let photos=[];
 let activeCategory='';
 
-function showAds(){
-let q=document.getElementById('search').value.trim();
-let list=ads.filter(a=>
-a.title.includes(q) &&
-(!activeCategory || a.category===activeCategory)
-);
-document.getElementById('ads').innerHTML=list.length?list.map(a=>`
-<div class="ad">
-<h3>${escapeHTML(a.title)}</h3>
-<p>${escapeHTML(a.category)} | ${escapeHTML(a.city)}</p>
-<p class="price">${a.price?Number(a.price).toLocaleString('fa-IR')+' تومان':'توافقی'}</p>
-<p>${escapeHTML(a.description)}</p>
-</div>`).join(''):'<p>هنوز آگهی‌ای ثبت نشده است.</p>';
+$('photos').addEventListener('change',function(){
+const files=Array.from(this.files);
+if(files.length>3){
+alert('حداکثر ۳ عکس انتخاب کن.');
+this.value='';
+return;
 }
+if(files.some(f=>!f.type.startsWith('image/'))){
+alert('فقط فایل عکس انتخاب کن.');
+this.value='';
+return;
+}
+if(files.some(f=>f.size>1200000)){
+alert('حجم هر عکس باید کمتر از ۱٫۲ مگابایت باشد.');
+this.value='';
+return;
+}
+photos=[];
+$('preview').innerHTML='';
+let completed=0;
+files.forEach(file=>{
+const reader=new FileReader();
+reader.onload=e=>{
+photos.push(e.target.result);
+const img=document.createElement('img');
+img.src=e.target.result;
+$('preview').appendChild(img);
+completed++;
+};
+reader.readAsDataURL(file);
+});
+});
 
-function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
+function safe(s){
+return String(s||'').replace(/[&<>"']/g,c=>({
 '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
 }[c]));
 }
 
-function filterCategory(c){
-activeCategory=activeCategory===c?'':c;
-showAds();
+function showAds(){
+const q=$('search').value.trim();
+const list=ads.filter(a=>
+a.title.includes(q)&&
+(!activeCategory||a.category===activeCategory)
+);
+$('ads').innerHTML=list.length?list.map(a=>`
+<div class="ad">
+<h3>${safe(a.title)}</h3>
+<p>${safe(a.category)} | ${safe(a.city)}</p>
+<p class="price">${a.price?Number(a.price).toLocaleString('fa-IR')+' تومان':'توافقی'}</p>
+<p>${safe(a.description)}</p>
+${(a.photos||[]).map(src=>`<img src="${src}" alt="عکس آگهی">`).join('')}
+</div>`).join(''):'<p>هنوز آگهی‌ای ثبت نشده است.</p>';
 }
 
-document.getElementById('adForm').addEventListener('submit',function(e){
-e.preventDefault();
-ads.unshift({
-title:document.getElementById('title').value,
-category:document.getElementById('category').value,
-city:document.getElementById('city').value,
-price:document.getElementById('price').value,
-description:document.getElementById('description').value
+$('search').addEventListener('input',showAds);
+
+document.querySelectorAll('.category').forEach(el=>{
+el.addEventListener('click',()=>{
+activeCategory=activeCategory===el.dataset.cat?'':el.dataset.cat;
+showAds();
 });
+});
+
+$('adForm').addEventListener('submit',e=>{
+e.preventDefault();
+const ad={
+title:$('title').value,
+category:$('category').value,
+city:$('city').value,
+price:$('price').value,
+description:$('description').value,
+photos:photos
+};
+try{
+ads.unshift(ad);
 localStorage.setItem('hameja_ads',JSON.stringify(ads));
-this.reset();
+}catch(err){
+ads.shift();
+alert('فضای ذخیره گوشی کافی نیست. عکس کم‌حجم‌تری انتخاب کن.');
+return;
+}
+e.target.reset();
+photos=[];
+$('preview').innerHTML='';
 activeCategory='';
 showAds();
-alert('آگهی آزمایشی ثبت شد!');
+alert('آگهی همراه عکس ثبت شد!');
 });
 showAds();
 </script>
