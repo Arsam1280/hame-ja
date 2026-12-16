@@ -1,1 +1,53 @@
 
+
+-- HAMEJA Database - Version 1
+
+CREATE TABLE IF NOT EXISTS profiles (
+  id UUID PRIMARY KEY,
+  full_name TEXT,
+  phone TEXT UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS categories (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS cities (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  name TEXT NOT NULL,
+  province TEXT
+);
+
+CREATE TABLE IF NOT EXISTS listings (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  user_id UUID REFERENCES profiles(id),
+  category_id BIGINT REFERENCES categories(id),
+  city_id BIGINT REFERENCES cities(id),
+  title TEXT NOT NULL,
+  description TEXT,
+  price BIGINT DEFAULT 0,
+  status TEXT DEFAULT 'pending',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS listing_images (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  listing_id BIGINT REFERENCES listings(id) ON DELETE CASCADE,
+  image_url TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS favorites (
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  listing_id BIGINT REFERENCES listings(id) ON DELETE CASCADE,
+  PRIMARY KEY (user_id, listing_id)
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  listing_id BIGINT REFERENCES listings(id) ON DELETE CASCADE,
+  reporter_id UUID REFERENCES profiles(id),
+  reason TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
