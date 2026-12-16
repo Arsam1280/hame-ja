@@ -673,5 +673,9 @@ function hamejaShowProfile(){
 
 hamejaShowProfile();
 </script>
-</body>
+</body><script>
+document.querySelectorAll('#hameja-profile').forEach((item,index)=>{
+  if(index>0) item.remove();
+});
+</script>
 </html>
