@@ -1,0 +1,40 @@
+
+{
+  "app": {
+    "name": "همه‌جا",
+    "englishName": "HAMEJA",
+    "version": "1.0.0",
+    "language": "fa",
+    "direction": "rtl",
+    "country": "IR",
+    "currency": "IRR",
+    "theme": "light"
+  },
+  "brand": {
+    "primaryColor": "#111111",
+    "secondaryColor": "#D6AD50",
+    "backgroundColor": "#FFFFFF",
+    "font": "Vazirmatn"
+  },
+  "platforms": {
+    "website": true,
+    "android": true,
+    "ios": false
+  },
+  "features": {
+    "registration": true,
+    "login": true,
+    "createListing": true,
+    "editListing": true,
+    "search": true,
+    "filters": true,
+    "favorites": true,
+    "messaging": true,
+    "reports": true,
+    "adminPanel": true
+  },
+  "limits": {
+    "maxImagesPerListing": 3,
+    "maxImageSizeMB": 5
+  }
+}
